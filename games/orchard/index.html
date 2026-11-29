@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Orchard Logic - Yadnyesh Joshi Games</title>
+  <link rel="stylesheet" href="/style.css?v=3">
+  <script>/* Same three-state theme as the games site: an explicit saved choice wins, otherwise follow the device. */(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+  <style>
+    :root {
+      --page: #f7f5f2;
+      --ink: #2f2b27;
+      --muted: #7a7168;
+      --soft: #e7e0d5;
+      --button: #3f5b56;
+      --button-ink: #f7f5f2;
+      --cover: #b5cf97;
+      --cover-hi: #c9dfae;
+      --cover-lo: #93b277;
+      --open: #fbf8f2;
+      --pic-bg: #f1ebe0;
+      --flag: #e4505d;
+      --worm: #d97a8c;
+      --slip: #f6c6c9;
+      --ready: #3f5b56;
+      --overlay: rgba(247, 245, 242, 0.9);
+      --n1: #2f6db5; --n2: #2f7d32; --n3: #c62f45; --n4: #6b3fa8;
+      --n5: #9a4a12; --n6: #12808a; --n7: #2f2b27; --n8: #6d6d6d;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --page: #16191d;
+        --ink: #e3e7ea;
+        --muted: #9aa1a8;
+        --soft: #24282d;
+        --button: #6f948d;
+        --button-ink: #111416;
+        --cover: #415a3e;
+        --cover-hi: #4d6a49;
+        --cover-lo: #344a32;
+        --open: #22262b;
+        --pic-bg: #2b3036;
+        --flag: #f0707b;
+        --worm: #e695a5;
+        --slip: #5a2a30;
+        --ready: #8fc0b6;
+        --overlay: rgba(22, 25, 29, 0.9);
+        --n1: #7fb0f0; --n2: #8fd18a; --n3: #ff8f9c; --n4: #c5a2f5;
+        --n5: #f0b07a; --n6: #7fd6dd; --n7: #e3e7ea; --n8: #b0b0b0;
+      }
+    }
+    :root[data-theme="dark"] {
+      --page: #16191d;
+      --ink: #e3e7ea;
+      --muted: #9aa1a8;
+      --soft: #24282d;
+      --button: #6f948d;
+      --button-ink: #111416;
+      --cover: #415a3e;
+      --cover-hi: #4d6a49;
+      --cover-lo: #344a32;
+      --open: #22262b;
+      --pic-bg: #2b3036;
+      --flag: #f0707b;
+      --worm: #e695a5;
+      --slip: #5a2a30;
+      --ready: #8fc0b6;
+      --overlay: rgba(22, 25, 29, 0.9);
+      --n1: #7fb0f0; --n2: #8fd18a; --n3: #ff8f9c; --n4: #c5a2f5;
+      --n5: #f0b07a; --n6: #7fd6dd; --n7: #e3e7ea; --n8: #b0b0b0;
+    }
+
+    * { box-sizing: border-box; }
+    /* Full screen by default, like the other games. The link above the bar
+       keeps a way back to the list. */
+    #site-header, #site-footer { display: none !important; }
+
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      max-width: none; padding: 0; line-height: normal;
+      background: var(--page); color: var(--ink);
+      font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      touch-action: manipulation; overscroll-behavior: none;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    button { font: inherit; color: inherit; }
+
+    /* Shape and wording come from /style.css; these map it onto this page. */
+    body {
+      --game-back-ink: var(--muted);
+      --game-back-ink-hover: var(--ink);
+      --game-back-bg-hover: var(--soft);
+    }
+    .topline { width: var(--wide); display: flex; }
+    /* The site styles every <header> as a page header; this one is the game's bar. */
+    header.bar { margin: 0; padding: 0; border: 0; }
+
+    .app {
+      height: 100%; margin: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px;
+      padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px)
+               calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 16px);
+    }
+
+    /* --- header --- */
+    .bar { width: var(--wide); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .tabs { display: flex; padding: 3px; border-radius: 13px; background: var(--soft); }
+    .tabs button {
+      border: 0; background: transparent; padding: 9px 16px; border-radius: 10px; font-weight: 800; font-size: 0.95rem;
+      color: var(--muted); cursor: pointer; transition: background 160ms, color 160ms;
+    }
+    .tabs button[aria-selected="true"] { background: var(--page); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    .icon-btn {
+      width: 42px; height: 42px; border: 0; border-radius: 12px; flex: 0 0 auto;
+      background: var(--soft); display: grid; place-items: center; cursor: pointer;
+      font-weight: 900; font-size: 1.2rem; transition: transform 120ms;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 22px; height: 22px; }
+
+    .info { width: var(--wide); display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
+    .title { font-weight: 900; font-size: 1.15rem; letter-spacing: -0.01em; }
+    .title small { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+    .info-right { display: flex; align-items: center; gap: 10px; }
+    .lives { display: flex; gap: 4px; }
+    .life { width: 26px; height: 26px; transition: filter 300ms, transform 300ms; }
+    .life.lost { filter: grayscale(1) opacity(0.35); transform: scale(0.85); }
+    .life.drop { animation: drop 600ms ease-out; }
+    @keyframes drop { 30% { transform: scale(1.3) rotate(-12deg); } 100% { transform: scale(0.85); } }
+
+    .levels { width: var(--wide); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .levels[hidden] { display: none; }
+    .levels .tabs button { padding: 7px 12px; font-size: 0.85rem; }
+    .small-btn { border: 0; border-radius: 10px; padding: 8px 12px; background: var(--soft); font-weight: 800; font-size: 0.85rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; }
+    .small-btn svg { width: 16px; height: 16px; }
+    .small-btn.primary-ish { background: var(--button); color: var(--button-ink); }
+    .small-btn[hidden] { display: none; }
+
+    /* --- grid: a row of column counts on top, a column of row counts on the left --- */
+    .grid {
+      display: grid; position: relative;
+      grid-template-columns: var(--clue) repeat(var(--cols), var(--pitch));
+      grid-template-rows: var(--clue) repeat(var(--rows), var(--pitch));
+      touch-action: none;
+    }
+    .sq, .clue, .corner { width: 100%; height: 100%; display: grid; place-items: center; position: relative; }
+    .sq { padding: var(--inset); }
+    .sq > i {
+      display: grid; place-items: center; width: 100%; height: 100%; border-radius: 22%; font-style: normal;
+      font-weight: 900; font-size: calc(var(--pitch) * 0.52); line-height: 1;
+      transition: background-color 380ms, transform 120ms, border-radius 380ms;
+    }
+    .sq.covered > i {
+      background: linear-gradient(160deg, var(--cover-hi), var(--cover) 55%, var(--cover-lo));
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), inset 0 -2px 0 rgba(0,0,0,0.12);
+    }
+    .sq.press > i { transform: scale(0.88); }
+    .sq.cursor > i { outline: 3px solid var(--button); outline-offset: 1px; }
+    .sq.open > i { background: color-mix(in srgb, var(--pc, var(--pic-bg)) 34%, var(--open)); }
+    .sq.open.pop > i { animation: popin 260ms ease-out; }
+    @keyframes popin { from { transform: scale(0.6); } }
+    .sq svg { width: calc(var(--pitch) * 0.62); height: calc(var(--pitch) * 0.62); display: block; }
+    .sq > i { overflow: hidden; }
+    .sq.slip > i { background: var(--slip); }
+    .sq.slip.pop > i { animation: slip 500ms ease-out; }
+    @keyframes slip { 20% { transform: scale(1.25) rotate(-8deg); } 40% { transform: scale(0.95) rotate(6deg); } }
+    .n1 { color: var(--n1); } .n2 { color: var(--n2); } .n3 { color: var(--n3); } .n4 { color: var(--n4); }
+    .n5 { color: var(--n5); } .n6 { color: var(--n6); } .n7 { color: var(--n7); } .n8 { color: var(--n8); }
+
+    .clue {
+      border: 0; background: transparent; padding: 0; cursor: pointer;
+      font-weight: 900; font-size: calc(var(--pitch) * 0.46); color: var(--ink); font-variant-numeric: tabular-nums;
+      transition: color 200ms, opacity 200ms;
+    }
+    .clue span { display: grid; place-items: center; width: 78%; height: 78%; border-radius: 30%; transition: background 200ms, color 200ms; }
+    .clue.ready span { background: var(--ready); color: var(--page); }
+    .clue.over span { color: var(--flag); }
+    .clue.finished { opacity: 0.28; }
+    .clue.nudge span { animation: nudge 320ms ease-out; }
+    @keyframes nudge { 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
+    .corner { color: var(--muted); font-weight: 800; font-size: calc(var(--pitch) * 0.36); flex-direction: column; line-height: 1; gap: 1px; }
+    .corner svg { width: calc(var(--pitch) * 0.5); height: calc(var(--pitch) * 0.5); }
+
+    /* The finished picture: every square takes its full colour, numbers and flags fade. */
+    .grid.reveal .sq > i { background: var(--pc, var(--pic-bg)) !important; box-shadow: none; border-radius: 8%; color: transparent; transition-delay: var(--d, 0ms); }
+    .grid.reveal .sq svg { opacity: 0; transition: opacity 300ms var(--d, 0ms); }
+    .grid.reveal .clue { opacity: 0; transition: opacity 400ms; }
+    .grid.reveal .corner { opacity: 0; }
+
+    .hold-ring {
+      position: fixed; pointer-events: none; border-radius: 50%; z-index: 5;
+      border: 3px solid var(--flag); opacity: 0; transform: scale(0.4);
+    }
+    .hold-ring.on { animation: hold var(--hold, 350ms) linear forwards; }
+    @keyframes hold { from { opacity: 0.2; transform: scale(1.6); } to { opacity: 0.95; transform: scale(1); } }
+
+    /* --- bottom --- */
+    .bottom { width: var(--wide); display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .mode { width: min(100%, 320px); display: grid; grid-template-columns: 1fr 1fr; }
+    .mode button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 8px; font-size: 1rem; }
+    .mode svg { width: 20px; height: 20px; }
+    .mode button[data-mode="flag"][aria-selected="true"] { background: var(--flag); color: #fff; }
+    .hint { font-size: 0.74rem; color: var(--muted); font-weight: 700; min-height: 1em; text-align: center; }
+
+    /* --- cards --- */
+    .card {
+      position: fixed; inset: 0; z-index: 26; display: grid; place-items: center;
+      background: var(--overlay); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity 300ms;
+    }
+    .card.on { opacity: 1; pointer-events: auto; }
+    .card-body { text-align: center; padding: 24px; max-width: 360px; transform: translateY(16px) scale(0.96); transition: transform 420ms cubic-bezier(.3,1.4,.5,1); }
+    .card.on .card-body { transform: none; }
+    .card h2 { margin: 0 0 4px; font-size: 1.9rem; font-weight: 900; letter-spacing: -0.02em; }
+    .card .sub { color: var(--muted); font-weight: 700; margin: 0 0 14px; }
+    .thumb { display: grid; grid-template-columns: repeat(10, 1fr); width: 150px; height: 150px; margin: 0 auto 14px; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18); }
+    .thumb[hidden] { display: none; }
+    .card .streak { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 18px; padding: 6px 14px; border-radius: 999px; font-weight: 900; color: #3b2600;
+      background: linear-gradient(135deg, #ffe17a, #f5a524); }
+    .card .streak[hidden] { display: none; }
+    .card .lives { justify-content: center; margin: 0 0 14px; }
+    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .primary, .secondary { border: 0; border-radius: 14px; padding: 14px 24px; font-size: 1.05rem; font-weight: 900; cursor: pointer; }
+    .primary { background: var(--button); color: var(--button-ink); }
+    .secondary { background: var(--soft); }
+    .primary:active, .secondary:active { transform: scale(0.97); }
+    .primary[hidden], .secondary[hidden] { display: none; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 90px); z-index: 40;
+      transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+      padding: 10px 18px; border-radius: 999px; font-weight: 800; background: var(--ink); color: var(--page);
+      transition: opacity 200ms, transform 200ms;
+    }
+    .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+    /* --- how to play --- */
+    .rules {
+      position: fixed; inset: 0; z-index: 27; display: flex; justify-content: center;
+      background: var(--overlay); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity 240ms;
+    }
+    .rules.on { opacity: 1; pointer-events: auto; }
+    .rules-scroll {
+      width: 100%; max-width: 560px; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      touch-action: pan-y; overscroll-behavior: contain; -webkit-user-select: text; user-select: text;
+      padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 20px)
+               calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 20px);
+      transform: translateY(18px); transition: transform 320ms cubic-bezier(.3,1.3,.5,1);
+    }
+    .rules.on .rules-scroll { transform: none; }
+    .rules-head { position: sticky; top: -16px; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+      margin: -16px -4px 4px; padding: 16px 4px 10px; background: linear-gradient(var(--page) 75%, transparent); }
+    .rules h2 { margin: 0; font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; }
+    .rules h3 { margin: 26px 0 8px; font-size: 1.05rem; font-weight: 900; }
+    .rules p, .rules li { line-height: 1.5; font-size: 0.98rem; }
+    .rules p { margin: 0 0 10px; }
+    .rules ul { margin: 0 0 10px; padding-left: 20px; }
+    .rules li { margin-bottom: 4px; }
+    .rules .lede { color: var(--muted); font-weight: 700; }
+    .rules .note { color: var(--muted); font-size: 0.9rem; }
+    .rules kbd { font: inherit; font-weight: 800; font-size: 0.85em; padding: 1px 6px; border-radius: 6px; background: var(--soft); }
+    .example { display: flex; justify-content: center; margin: 8px 0 12px; padding: 12px; border-radius: 14px; background: var(--soft); }
+    .example .grid { --pitch: 34px; --clue: 30px; --inset: 2px; }
+    .rules .done { display: block; width: 100%; margin-top: 26px; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sq > i, .life, .clue span { transition: none !important; animation: none !important; }
+      .grid.reveal .sq > i { transition: background-color 300ms !important; transition-delay: 0ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-apple" viewBox="0 0 24 24">
+        <path d="M12.4 6.2c.4-2 1.8-3.4 3.8-3.6-.2 2-1.6 3.4-3.8 3.6z" fill="#4c9a3a"/>
+        <path d="M12 7.4c-1.6-1.2-4.8-1.4-6.6.8-1.9 2.3-1.5 6.6.7 9.6 1.4 1.9 3 3 4.4 2.4.8-.3 2.2-.3 3 0 1.4.6 3-.5 4.4-2.4 2.2-3 2.6-7.3.7-9.6-1.8-2.2-5-2-6.6-.8z" fill="#d9393f"/>
+        <path d="M7.6 10.2c-.7 1-.9 2.3-.6 3.6" fill="none" stroke="#ff9a9a" stroke-width="1.4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24">
+        <path d="M7 21V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M7.5 4.5h10l-2.6 3.8 2.6 3.8h-10z" fill="var(--flag)"/>
+      </symbol>
+      <symbol id="i-worm" viewBox="0 0 24 24">
+        <path d="M4 15.5c1.6-3.6 4.4-3.6 6 0s4.4 3.6 6 0 3-3.4 4.4-2.2" fill="none" stroke="var(--worm)" stroke-width="4.2" stroke-linecap="round"/>
+        <circle cx="19.6" cy="13" r="2.6" fill="var(--worm)"/>
+        <circle cx="20.3" cy="12.3" r=".75" fill="#2f2b27"/>
+      </symbol>
+      <symbol id="i-shovel" viewBox="0 0 24 24">
+        <path d="M14.5 9.5 20 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M18.2 2.8l3 3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M13.2 8.2l2.6 2.6-4.7 6.9c-1.4 2-4.2 2.3-6 .5s-1.5-4.6.5-6z" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="app" id="app">
+    <div class="topline" id="topline">
+      <a class="game-back" href="/games/" aria-label="Back to games"><span class="game-back-arrow" aria-hidden="true">←</span><span>Games</span></a>
+    </div>
+    <header class="bar">
+      <div class="tabs" role="tablist" aria-label="Puzzle">
+        <button role="tab" id="tabDaily" data-tab="daily" aria-selected="true">Daily</button>
+        <button role="tab" id="tabPractice" data-tab="practice" aria-selected="false">Practice</button>
+      </div>
+      <button class="icon-btn" id="help" aria-label="How to play" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="info">
+      <div class="title" id="title">Daily</div>
+      <div class="info-right">
+        <button class="small-btn primary-ish" id="shareBtn" hidden>Share</button>
+        <div class="lives" id="lives" role="img" aria-label="Apples left"></div>
+      </div>
+    </div>
+
+    <div class="levels" id="levels" hidden>
+      <div class="tabs" role="tablist" aria-label="Level">
+        <button role="tab" data-level="easy" aria-selected="false">Easy</button>
+        <button role="tab" data-level="medium" aria-selected="true">Medium</button>
+        <button role="tab" data-level="hard" aria-selected="false">Hard</button>
+      </div>
+      <button class="small-btn" id="newPuzzle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+        New
+      </button>
+    </div>
+
+    <div class="grid" id="grid" role="grid" aria-label="Orchard"></div>
+
+    <div class="bottom">
+      <div class="tabs mode" role="tablist" aria-label="Tap to">
+        <button role="tab" data-mode="dig" aria-selected="true"><svg><use href="#i-shovel"/></svg>Dig</button>
+        <button role="tab" data-mode="flag" aria-selected="false"><svg><use href="#i-flag"/></svg>Flag</button>
+      </div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </main>
+
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="card-body">
+      <div class="thumb" id="thumb" aria-hidden="true"></div>
+      <h2 id="cardTitle">Solved!</h2>
+      <p class="sub" id="cardSub"></p>
+      <div class="lives" id="cardLives" aria-hidden="true"></div>
+      <div class="streak" id="cardStreak" hidden></div>
+      <div class="actions">
+        <button class="secondary" id="cardSecond">Practice</button>
+        <button class="primary" id="cardMain">Share</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rules" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="rules-scroll" id="rulesScroll">
+      <div class="rules-head">
+        <h2 id="rulesTitle">How to play</h2>
+        <button class="icon-btn" id="rulesClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="lede">Worms are hiding in the orchard. Dig up every square that doesn't hide one, and a fruit picture appears.</p>
+
+      <h3>The clues</h3>
+      <ul>
+        <li><b>Line counts.</b> The numbers above each column and beside each row say how many worms that line holds.</li>
+        <li><b>Square numbers.</b> A dug square shows how many of its eight neighbours, diagonals included, hide a worm. A dug square with no worms around it opens its neighbours for you.</li>
+      </ul>
+      <div class="example" id="example" aria-label="A three by three example with line counts and numbers"></div>
+      <p class="note">Above: the top row holds one worm. The left and right columns hold none, so the worm must be under the top-middle square, and both top corners are safe. The 1s on the dug squares agree.</p>
+
+      <h3>Digging and flags</h3>
+      <ul>
+        <li><b>Tap</b> a square to dig it. <b>Hold</b> a square to flag it as a worm (hold again to take the flag off). In Flag mode it's the other way round.</li>
+        <li>Flags are only notes for you. They do stop a square from being dug by accident.</li>
+        <li><b>Tap a number</b> when you've flagged that many worms around it, and the rest of its neighbours are dug for you.</li>
+        <li><b>Tap a line count</b> when you've flagged that many worms in the line (it turns dark), and the rest of the line is dug.</li>
+      </ul>
+
+      <h3>Apples</h3>
+      <p>You have three apples. Digging a worm costs one, and that worm stays marked. Lose all three and the worms win this one; you can try again.</p>
+
+      <h3>Never a guess</h3>
+      <p>Every puzzle is checked before you see it: it can always be finished by reasoning alone from the counts and numbers. If you're stuck, there is a safe square somewhere you can prove. The line counts are often the key.</p>
+
+      <h3>Daily and practice</h3>
+      <ul>
+        <li><b>Daily</b> is one puzzle a day, the same for everyone, with a new fruit each day. Solve it on consecutive days to build a streak, and share your result if you like (only the apples you kept, never the picture).</li>
+        <li><b>Practice</b> has as many puzzles as you want, at three levels: Easy (16 worms), Medium (22) and Hard (28).</li>
+        <li>Progress saves after every move, on this device only.</li>
+      </ul>
+
+      <h3>Keyboard</h3>
+      <p>Arrow keys move, <kbd>Space</kbd> or <kbd>Enter</kbd> digs (or opens around a number), <kbd>F</kbd> flags, <kbd>M</kbd> switches Dig and Flag, <kbd>?</kbd> opens this page.</p>
+
+      <button class="primary done" id="rulesDone">Got it</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="sr-only" id="live" aria-live="polite"></div>
+
+  <div id="site-footer"></div>
+
+  <script src="engine.js"></script>
+  <script src="pictures.js"></script>
+  <script src="game.js"></script>
+  <script src="/inc/include.js?v=2"></script>
+</body>
+</html>
