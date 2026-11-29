@@ -301,6 +301,53 @@
     .primary:active, .secondary:active { transform: scale(0.97); }
     .secondary[hidden] { display: none; }
 
+
+    /* --- how to play --- */
+    .side { display: flex; gap: 8px; justify-self: end; }
+    .help-btn { font-weight: 900; font-size: 1.2rem; }
+    .rules {
+      position: fixed; inset: 0; z-index: 27; display: flex; justify-content: center;
+      background: var(--overlay); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity 240ms;
+    }
+    .rules.on { opacity: 1; pointer-events: auto; }
+    .rules-scroll {
+      width: 100%; max-width: 560px; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      touch-action: pan-y; overscroll-behavior: contain; -webkit-user-select: text; user-select: text;
+      padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 20px)
+               calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 20px);
+      transform: translateY(18px); transition: transform 320ms cubic-bezier(.3,1.3,.5,1);
+    }
+    .rules.on .rules-scroll { transform: none; }
+    .rules-head { position: sticky; top: -16px; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+      margin: -16px -4px 4px; padding: 16px 4px 10px; background: linear-gradient(var(--page) 75%, transparent); }
+    .rules h2 { margin: 0; font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; }
+    .rules h3 { margin: 26px 0 8px; font-size: 1.05rem; font-weight: 900; }
+    .rules p, .rules li { line-height: 1.5; font-size: 0.98rem; }
+    .rules p { margin: 0 0 10px; }
+    .rules ul { margin: 0 0 10px; padding-left: 20px; }
+    .rules li { margin-bottom: 4px; }
+    .rules .lede { color: var(--muted); font-weight: 700; }
+    .rules .note { color: var(--muted); font-size: 0.9rem; }
+    .rules kbd { font: inherit; font-weight: 800; font-size: 0.85em; padding: 1px 6px; border-radius: 6px; background: var(--soft); }
+    .chip { position: relative; display: inline-block; width: 34px; height: 34px; border-radius: 22%; vertical-align: middle; flex: 0 0 auto;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--tb) 78%, #fff) 0%, var(--tb) 55%, color-mix(in srgb, var(--tb) 86%, #000) 100%);
+      color: var(--ti); box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2px 0 rgba(0,0,0,0.14); }
+    .chip.empty { background: var(--empty); box-shadow: inset 0 0 0 1px var(--empty-edge); }
+    .stages { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px; margin: 4px 0 10px; padding: 0; list-style: none; }
+    .stages li { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 800; }
+    .stages small { display: block; color: var(--muted); font-weight: 700; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+    .example { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px;
+      padding: 12px; border-radius: 14px; background: var(--soft); }
+    .example .to { margin: 0 4px; font-weight: 900; color: var(--muted); }
+    .example .row { display: flex; gap: 3px; }
+    .example .grid3 { display: grid; grid-template-columns: repeat(3, 34px); gap: 3px; }
+    .example .chip.placed { outline: 2.5px solid var(--button); outline-offset: 1px; }
+    .points { width: 100%; border-collapse: collapse; margin: 4px 0 12px; font-size: 0.95rem; }
+    .points td { padding: 7px 0; border-bottom: 1px solid var(--soft); vertical-align: top; }
+    .points td:last-child { text-align: right; font-weight: 800; white-space: nowrap; padding-left: 12px; font-variant-numeric: tabular-nums; }
+    .rules .done { display: block; width: 100%; margin-top: 26px; }
+
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -394,9 +441,12 @@
           <span id="best">0</span>
         </div>
       </div>
-      <button class="icon-btn" id="undo" aria-label="Undo" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      </button>
+      <div class="side">
+        <button class="icon-btn help-btn" id="help" aria-label="How to play" aria-haspopup="dialog">?</button>
+        <button class="icon-btn" id="undo" aria-label="Undo" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
+      </div>
     </header>
 
     <div class="ladder" id="ladder" role="img" aria-label="Stages"></div>
@@ -432,6 +482,75 @@
         <button class="secondary" id="cardUndo">Undo</button>
         <button class="primary" id="again">Play again</button>
       </div>
+    </div>
+  </div>
+  <div class="rules" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="rules-scroll" id="rulesScroll">
+      <div class="rules-head">
+        <h2 id="rulesTitle">How to play</h2>
+        <button class="icon-btn" id="rulesClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="lede">Place pieces on the board. Three matching things that touch merge into something better. Fill a row or column to harvest it for points.</p>
+
+      <h3>Placing pieces</h3>
+      <p>You hold three pieces at a time. Drag any of them onto the board, anywhere it fits. Pieces don't rotate. When all three are placed, three new ones are dealt.</p>
+      <p>The game ends when none of the pieces you hold fits anywhere.</p>
+
+      <h3>The eight stages</h3>
+      <p>Every cell of a piece holds a stage of the grove. Pieces bring seeds, sprouts and sometimes a blossom; everything above that you grow yourself.</p>
+      <ul class="stages">
+          <li><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span>Seed<small>worth 1</small></span></li>
+          <li><span class="chip t2"><svg class="glyph" viewBox="0 0 24 24"><use href="#g2"></use></svg></span><span>Sprout<small>worth 3</small></span></li>
+          <li><span class="chip t3"><svg class="glyph" viewBox="0 0 24 24"><use href="#g3"></use></svg></span><span>Blossom<small>worth 9</small></span></li>
+          <li><span class="chip t4"><svg class="glyph" viewBox="0 0 24 24"><use href="#g4"></use></svg></span><span>Guava<small>worth 27</small></span></li>
+          <li><span class="chip t5"><svg class="glyph" viewBox="0 0 24 24"><use href="#g5"></use></svg></span><span>Basket<small>worth 81</small></span></li>
+          <li><span class="chip t6"><svg class="glyph" viewBox="0 0 24 24"><use href="#g6"></use></svg></span><span>Crate<small>worth 243</small></span></li>
+          <li><span class="chip t7"><svg class="glyph" viewBox="0 0 24 24"><use href="#g7"></use></svg></span><span>Cart<small>worth 729</small></span></li>
+          <li><span class="chip t8"><svg class="glyph" viewBox="0 0 24 24"><use href="#g8"></use></svg></span><span>Orchard<small>worth 2,187</small></span></li>
+      </ul>
+      <p class="note">Each stage is worth three times the one before. The row of stages above the board lights up the ones you've reached this game, and a gold dot marks your best ever.</p>
+
+      <h3>Merging</h3>
+      <p>After you place a piece, any group of <b>three or more</b> matching stages joined side by side (not diagonally) that includes a cell you just placed merges into <b>one</b> cell of the next stage. It lands on the cell you placed, and the rest of the group empties.</p>
+      <div class="example" aria-label="Two seeds plus a placed seed make one sprout where the seed was placed"><div class="grid3"><span class="chip empty"></span><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip empty"></span><span class="chip t1 placed"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span></div><span class="to">→</span><div class="grid3"><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip t2 placed"><svg class="glyph" viewBox="0 0 24 24"><use href="#g2"></use></svg></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span></div></div>
+      <p>A bigger group still makes one cell, but pays more. If one piece touches several groups, they merge one after another.</p>
+
+      <h3>Chains</h3>
+      <p>If the new cell makes another group of three with its own stage, it merges again on the same spot, and so on up the ladder. Every link of a chain pays more than the last. Orchards are the top and don't merge.</p>
+      <div class="example" aria-label="A seed makes a sprout, which joins two sprouts to make a blossom, which joins two blossoms to make a guava"><div class="grid3"><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip t2"><svg class="glyph" viewBox="0 0 24 24"><use href="#g2"></use></svg></span><span class="chip t2"><svg class="glyph" viewBox="0 0 24 24"><use href="#g2"></use></svg></span><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip t1 placed"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip t3"><svg class="glyph" viewBox="0 0 24 24"><use href="#g3"></use></svg></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip t3"><svg class="glyph" viewBox="0 0 24 24"><use href="#g3"></use></svg></span></div><span class="to">→</span><div class="grid3"><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip t4 placed"><svg class="glyph" viewBox="0 0 24 24"><use href="#g4"></use></svg></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span><span class="chip empty"></span></div></div>
+      <p class="note">Above: the placed seed (outlined) joins the two seeds next to it to make a sprout. The sprout joins the two sprouts above it to make a blossom, and the blossom joins the two blossoms to its right to make a guava.</p>
+
+      <h3>Bees</h3>
+      <p>About one piece in twenty-five is a single <span class="chip empty"></span> bee. Wherever you drop it, it becomes the stage that makes the best merge there (the highest one that completes a group), or a seed if none would.</p>
+
+      <h3>Harvest</h3>
+      <p>After merging, any full row or column is harvested: it empties, whatever it holds, and pays for everything in it. Rows and columns are harvested together. Merges happen first, so a merge that opens a gap saves the line.</p>
+      <div class="example" aria-label="A full row of seeds, sprouts, a blossom and a guava"><div class="row"><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip t2"><svg class="glyph" viewBox="0 0 24 24"><use href="#g2"></use></svg></span><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip t4"><svg class="glyph" viewBox="0 0 24 24"><use href="#g4"></use></svg></span><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span><span class="chip t3"><svg class="glyph" viewBox="0 0 24 24"><use href="#g3"></use></svg></span><span class="chip t2"><svg class="glyph" viewBox="0 0 24 24"><use href="#g2"></use></svg></span><span class="chip t1"><svg class="glyph" viewBox="0 0 24 24"><use href="#g1"></use></svg></span></div></div>
+      <p class="note">This row is worth 1 + 3 + 1 + 27 + 1 + 1 + 9 + 3 + 1 = 47 points. A row with an orchard in it is worth over 2,187. That's the choice: harvest now, or keep building the basket in that row.</p>
+
+      <h3>Points</h3>
+      <p><b>Merge</b> points are the new stage's worth × (group size − 2) × the link of the chain. <b>Harvest</b> points are the worth of everything in the harvested lines × the number of lines.</p>
+      <table class="points">
+        <tr><td>Each cell you place</td><td>1</td></tr>
+        <tr><td>Three seeds merge into a sprout</td><td>3</td></tr>
+        <tr><td>Four seeds merge into a sprout</td><td>6</td></tr>
+        <tr><td>Three guavas merge into a basket</td><td>81</td></tr>
+        <tr><td>Second link of a chain</td><td>× 2</td></tr>
+        <tr><td>Third link of a chain</td><td>× 3</td></tr>
+        <tr><td>Harvest one line</td><td>its worth</td></tr>
+        <tr><td>Harvest two lines at once</td><td>their worth × 2</td></tr>
+      </table>
+      <p><b>Example.</b> The chain above scores 1 for the seed, 3 for the sprout, 9 × 2 = 18 for the blossom and 27 × 3 = 81 for the guava: 103 points from one seed.</p>
+
+      <h3>Undo and saving</h3>
+      <p>You can take back your last move with the undo button, also on the game-over card. The game saves after every move, so you can close it and carry on later.</p>
+
+      <h3>Keyboard</h3>
+      <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pick a piece, arrow keys move it, <kbd>Enter</kbd> places it, <kbd>Esc</kbd> puts it back. <kbd>U</kbd> undoes, <kbd>N</kbd> starts a new game (press twice), <kbd>?</kbd> opens this page.</p>
+
+      <button class="primary done" id="rulesDone">Got it</button>
     </div>
   </div>
   <div class="sr-only" id="live" aria-live="polite"></div>

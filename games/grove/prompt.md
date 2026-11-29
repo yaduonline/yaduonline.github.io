@@ -26,6 +26,7 @@ Each stage is worth three times the one before: seed 1, sprout 3, blossom 9, gua
 The tension is the point: merging keeps the board open and builds worth, and harvesting cashes it in but takes everything in the line with it.
 
 ## Features
+- A **How to play** page (the ? button, `?` or `H`, or a link to `#rules`) explains the stages, merging, chains, bees, harvests and points with drawn examples. It opens once on a player's first launch.
 - One step of **Undo** (button, `U`, or ⌘/Ctrl+Z), also offered on the game-over card.
 - **New game** asks for a second tap if there is progress to lose.
 - Score, persistent **Best**, and a **ladder** of the eight stages under the score: the ones reached this game are lit, and the best stage ever is marked.
@@ -40,7 +41,7 @@ The tension is the point: merging keeps the board open and builds worth, and har
 
 ## Controls
 - Touch or mouse: drag from the tray.
-- Keyboard: 1–3 picks a piece, arrows move it, Enter places it, Esc puts it back, U undoes, N starts a new game (twice to confirm).
+- Keyboard: 1–3 picks a piece, arrows move it, Enter places it, Esc puts it back, U undoes, N starts a new game (twice to confirm), ? opens How to play.
 
 ## Visual design
 - Page and board follow light and dark mode in the site's three-state token shape (`:root`, the dark media query, `[data-theme="dark"]`).

@@ -12,6 +12,7 @@
   var KEY_UNDO = 'guava-grove:undo';
   var KEY_BEST = 'guava-grove:best';
   var KEY_TOP = 'guava-grove:top';
+  var KEY_SEEN = 'guava-grove:seen-rules';
   var params = new URLSearchParams(location.search);
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -423,6 +424,11 @@
   }
   document.addEventListener('keydown', function (e) {
     if (!state) return;
+    if (rulesOpen()) {
+      if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); closeRules(); }
+      return;
+    }
+    if (e.key === '?' || e.key === 'h' || e.key === 'H') { e.preventDefault(); kbdEnd(); openRules(); return; }
     var undoKey = e.key === 'u' || e.key === 'U' || ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z'));
     if (undoKey) { e.preventDefault(); kbdEnd(); undo(); return; }
     if (cardEl.classList.contains('on')) {
@@ -905,6 +911,32 @@
   cardUndo.addEventListener('click', undo);
   $('again').addEventListener('click', restart);
 
+  // --- how to play ------------------------------------------------------------
+
+  var rulesEl = $('rules'), helpBtn = $('help'), rulesBack = null;
+  function rulesOpen() { return rulesEl.classList.contains('on'); }
+  function openRules() {
+    if (drag) endDrag(true);
+    rulesBack = document.activeElement;
+    $('rulesScroll').scrollTop = 0;
+    rulesEl.classList.add('on');
+    rulesEl.removeAttribute('aria-hidden');
+    $('rulesClose').focus({ preventScroll: true });
+    save(KEY_SEEN, true);
+  }
+  function closeRules() {
+    rulesEl.classList.remove('on');
+    rulesEl.setAttribute('aria-hidden', 'true');
+    if (location.hash === '#rules') history.replaceState(null, '', location.pathname + location.search);
+    (rulesBack && rulesBack.focus ? rulesBack : helpBtn).focus({ preventScroll: true });
+  }
+  rulesEl.setAttribute('aria-hidden', 'true');
+  helpBtn.addEventListener('click', openRules);
+  $('rulesClose').addEventListener('click', closeRules);
+  $('rulesDone').addEventListener('click', closeRules);
+  rulesEl.addEventListener('click', function (e) { if (e.target === rulesEl) closeRules(); });
+  window.addEventListener('hashchange', function () { if (location.hash === '#rules') openRules(); });
+
   // --- start ------------------------------------------------------------------
 
   state = startState();
@@ -914,6 +946,8 @@
   buildLadder();
   renderAll();
   renderTray(true);
+  // Open the rules for a link to #rules, and once for a first-time player.
+  if (location.hash === '#rules' || (!load(KEY_SEEN) && !load(KEY_STATE) && !best && !params.get('demo'))) openRules();
   window.addEventListener('resize', function () {
     if (drag) endDrag(true);
     measure();
