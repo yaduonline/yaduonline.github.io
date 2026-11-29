@@ -4,7 +4,7 @@
 This `games/` folder contains simple, self-contained HTML games that can be played directly in any modern web browser. Each game is implemented as a single HTML file with embedded CSS and JavaScript, requiring no external dependencies, frameworks, or backend services.
 
 ## Common Rules for All Games
-- **Self-Contained**: No build step and no external dependencies. Small games are a single `.html` file. Larger ones (Linkgrid, Tetris, Car Racing, Unjam) split into `index.html` plus plain `.js` files loaded with `<script>` tags — rules in an `engine.js` with no DOM access, presentation in a `game.js`, and a test suite that runs both in Node and in the browser against the same engine the game runs. Either shape is fine; the rule is that you can copy the folder and open it.
+- **Self-Contained**: No build step and no external dependencies. Small games are a single `.html` file. Larger ones (Linkgrid, Tetris, Car Racing, Unjam, Guava Grove) split into `index.html` plus plain `.js` files loaded with `<script>` tags — rules in an `engine.js` with no DOM access, presentation in a `game.js`, and a test suite that runs both in Node and in the browser against the same engine the game runs. Either shape is fine; the rule is that you can copy the folder and open it.
 - **One Theme, Chosen Site-Wide**: The visitor picks light, dark, or follow-the-browser from the control in the site header, and *every* page and game obeys it. A game must never carry its own theme switch or flip the page on its own; moving from `/games/` into a game should not feel like changing sites.
 
   How it works, and what a new game has to do:
@@ -48,6 +48,7 @@ This `games/` folder contains simple, self-contained HTML games that can be play
 ## Current Games
 - **2048**: Sliding tile puzzle with smooth animations and touch controls.
 - **Car Racing**: Top-down four-lane race against three CPU opponents and traffic, over five tracks. One is dead straight with arcade lane changes; the rest bend, and you steer them.
+- **Guava Grove**: Block puzzle on a 9×9 board where three matching seeds, sprouts or blossoms merge into the next stage, chaining up to an orchard, and full rows and columns are harvested for the worth of what they hold. A copy of the game in the Strawberry Guava Labs games repo, which also carries its apps: change it there and copy it across.
 - **Linkgrid**: Numberlink-style path puzzles, 100 per board size across five difficulty levels, with hints.
 - **Loopfront**: Territory-capture game on a large scrolling map against three CPU players.
 - **Snake**: Wrap-around snake with multiple food types, speed progression and Web Audio effects.
